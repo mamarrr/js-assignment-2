@@ -44,3 +44,6 @@ context: |
   - `title` required, length 1..N.
   - `dueDate` must be `null` or a valid `YYYY-MM-DD`.
   - `tags` must be an array of strings; each tag length 1..M.
+
+  Code style:
+  - Separate files for different classes
