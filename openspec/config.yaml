@@ -1,0 +1,64 @@
+schema: spec-driven
+
+context: |
+  Objective:
+  - Build a browser-based task management utility in typescript.
+
+  Domain:
+  - Category
+  - Task
+  - Priority
+
+  Domain Relation: Category 1-N Task N-1 Priority
+
+  Requirements:
+  - CRUD operations for tasks (for storage use IndexedDB)
+  - Task properties: id, title, description, status, priority, dueDate, tags[]
+  - Commands: add, list, update, delete, filter, search
+  - Async operations with proper error handling
+  - Input validation
+  - recurring tasks
+  - task dependencies
+  - statistics
+  - search
+  - sorting
+
+  Deliverables:
+  - Evidence of AI-assisted development (specs, prompts used) all user written prompts sent to agent must be saved to prompts.md
+  - README.md with usage instructions
+  - TypeScript source with tsconfig.json
+
+  CONSTRAINTS:
+  - Only typescript files, no pure js files
+  - Strict mode in all typescript files
+
+  Tech stack:
+  - Typescript
+  - CSS
+  - HTML
+
+  Validation rules:
+  - `title` required, length 1..N.
+  - `status` must be one of allowed values.
+  - `priority` must be one of allowed values.
+  - `dueDate` must be `null` or a valid `YYYY-MM-DD`.
+  - `tags` must be an array of strings; each tag length 1..M.
+
+# Project context (optional)
+# This is shown to AI when creating artifacts.
+# Add your tech stack, conventions, style guides, domain knowledge, etc.
+# Example:
+#   context: |
+#     Tech stack: TypeScript, React, Node.js
+#     We use conventional commits
+#     Domain: e-commerce platform
+
+# Per-artifact rules (optional)
+# Add custom rules for specific artifacts.
+# Example:
+#   rules:
+#     proposal:
+#       - Keep proposals under 500 words
+#       - Always include a "Non-goals" section
+#     tasks:
+#       - Break tasks into chunks of max 2 hours
