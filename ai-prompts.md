@@ -36,3 +36,16 @@ review changes
 ## Task 6
 
 /opsx-archive.md
+
+
+## Task 7
+
+/opsx-new.md add priority label to saved tasks
+
+/opsx-ff.md
+
+## Task 8
+
+/opsx-apply.md add-priority-label-to-saved-tasks
+
+/opsx-archive.md add-priority-label-to-saved-tasks

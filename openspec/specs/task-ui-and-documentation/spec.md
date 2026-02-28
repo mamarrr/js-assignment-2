@@ -6,7 +6,7 @@ Define browser UI behavior, externalized styling requirements, and delivery docu
 ## Requirements
 
 ### Requirement: Browser UI for task commands
-The system SHALL provide a browser UI that enables add, list, update, delete, filter, and search command flows for tasks, and SHALL include compact category and priority CRUD controls integrated into the same UI.
+The system SHALL provide a browser UI that enables add, list, update, delete, filter, and search command flows for tasks, SHALL include compact category and priority CRUD controls integrated into the same UI, and SHALL display a visible priority label on each saved task in list views.
 
 #### Scenario: Add task from UI
 - **WHEN** a user submits a valid add form in the UI
@@ -19,6 +19,10 @@ The system SHALL provide a browser UI that enables add, list, update, delete, fi
 #### Scenario: Access category and priority CRUD controls from main UI
 - **WHEN** a user opens the task manager interface
 - **THEN** category and priority CRUD controls are available without leaving the main page context
+
+#### Scenario: Saved task shows priority label
+- **WHEN** the task list renders a saved task entry
+- **THEN** the UI shows a visible priority label for that task using its assigned priority or configured fallback
 
 ### Requirement: Professional styling in separate CSS files
 The system MUST define visual styling in separate CSS file(s), SHALL present a consistent professional interface, and MUST keep category/priority management controls compact and space-efficient.

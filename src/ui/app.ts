@@ -8,6 +8,7 @@ import { PriorityService } from '../services/priorityService';
 import { TaskService } from '../services/taskService';
 import { Task } from '../domain/models/Task';
 import type { CreateTaskInput, TaskQuery, TaskStatus } from '../domain/types';
+import { resolvePriorityLabel, runPriorityLabelChecks } from './priorityLabel';
 
 const DEFAULT_PRIORITIES: Array<{ name: string; level: number }> = [
   { name: 'Low', level: 1 },
@@ -25,6 +26,7 @@ export class App {
   private readonly priorityService = new PriorityService(this.priorityRepository, this.taskRepository);
 
   private query: TaskQuery = { sortBy: 'createdAt', sortDirection: 'desc' };
+  private prioritiesById = new Map<string, Priority>();
 
   private appElement: HTMLElement;
   private taskForm!: HTMLFormElement;
@@ -300,6 +302,9 @@ export class App {
   }
 
   private async refreshTasks(): Promise<void> {
+    const priorities = await this.priorityService.list();
+    this.prioritiesById = new Map(priorities.map((priority) => [priority.id, priority]));
+
     const tasks = await this.taskService.list(this.query);
     this.taskList.innerHTML = tasks.length ? '' : '<p class="empty">No tasks found.</p>';
 
@@ -309,6 +314,8 @@ export class App {
   }
 
   private renderTaskCard(task: Task): HTMLElement {
+    const priorityLabel = resolvePriorityLabel(task.priorityId, this.prioritiesById);
+
     const card = document.createElement('article');
     card.className = 'task-card';
     card.innerHTML = `
@@ -320,6 +327,10 @@ export class App {
       <ul class="meta">
         <li><strong>ID:</strong> ${task.id}</li>
         <li><strong>Due:</strong> ${task.dueDate ?? '—'}</li>
+        <li>
+          <strong>Priority:</strong>
+          <span class="priority-label${priorityLabel.isFallback ? ' priority-label-fallback' : ''}">${priorityLabel.label}</span>
+        </li>
         <li><strong>Tags:</strong> ${task.tags.join(', ') || '—'}</li>
         <li><strong>Dependencies:</strong> ${task.dependencies.join(', ') || '—'}</li>
       </ul>
@@ -602,6 +613,8 @@ export class App {
   }
 
   private async ensureSeedData(): Promise<void> {
+    runPriorityLabelChecks();
+
     const priorities = await this.priorityService.list();
     if (priorities.length === 0) {
       for (const priority of DEFAULT_PRIORITIES) {

@@ -19,3 +19,7 @@
 
 - `/opsx-apply.md add-category-priority-crud-ui`
 - `Render both panels collapsed by default with a toggle to expand`
+
+### Task 8
+
+- `/opsx-apply.md add-priority-label-to-saved-tasks`
