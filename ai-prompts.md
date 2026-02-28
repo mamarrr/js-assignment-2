@@ -22,3 +22,13 @@ review changes
 /opsx-sync.md implement-project
 
 /opsx-archive.md
+
+## Task 4
+
+/opsx-new.md Add UI for CRUD operations for Category and Priority, this UI should be very minimal and small, so it does not take alot of space on the webpage.
+
+/opsx-ff.md 
+
+## Task 5
+
+/opsx-apply.md 

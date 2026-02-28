@@ -45,8 +45,9 @@ npm run preview
 2. Use **Add Task** form to create tasks.
 3. Optionally assign category/priority, tags, dependencies, and recurrence.
 4. Use query controls to search, filter, and sort tasks.
-5. Use task actions to toggle status, complete recurring tasks, or delete tasks.
-6. View high-level status counts in the statistics panel.
+5. Use compact **Reference Data** panels (collapsed by default) to create, edit, and delete categories and priorities inline.
+6. Use task actions to toggle status, complete recurring tasks, or delete tasks.
+7. View high-level status counts in the statistics panel.
 
 ## Project Structure
 

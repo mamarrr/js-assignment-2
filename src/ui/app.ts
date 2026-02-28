@@ -1,6 +1,8 @@
 import { CategoryRepository } from '../repositories/categoryRepository';
 import { PriorityRepository } from '../repositories/priorityRepository';
 import { TaskRepository } from '../repositories/taskRepository';
+import { Category } from '../domain/models/Category';
+import { Priority } from '../domain/models/Priority';
 import { CategoryService } from '../services/categoryService';
 import { PriorityService } from '../services/priorityService';
 import { TaskService } from '../services/taskService';
@@ -33,6 +35,15 @@ export class App {
   private categoryFilter!: HTMLSelectElement;
   private sortField!: HTMLSelectElement;
   private sortDirection!: HTMLSelectElement;
+  private categoryForm!: HTMLFormElement;
+  private priorityForm!: HTMLFormElement;
+  private categoryList!: HTMLElement;
+  private priorityList!: HTMLElement;
+  private categoryStatus!: HTMLElement;
+  private priorityStatus!: HTMLElement;
+
+  private categoryEditId: string | null = null;
+  private priorityEditId: string | null = null;
 
   public constructor(appElement: HTMLElement) {
     this.appElement = appElement;
@@ -44,6 +55,8 @@ export class App {
     await this.renderFilterOptions();
     this.registerEvents();
     await this.refresh();
+    await this.refreshCategories();
+    await this.refreshPriorities();
   }
 
   private renderLayout(): void {
@@ -114,6 +127,36 @@ export class App {
           </div>
         </section>
 
+        <section class="panel compact-management-panel">
+          <h2>Reference Data</h2>
+          <div class="compact-management-grid">
+            <details class="compact-management" id="category-management">
+              <summary>Categories</summary>
+              <div class="compact-management-body">
+                <form id="category-form" class="compact-form">
+                  <input name="name" placeholder="New category" maxlength="80" required />
+                  <button type="submit">Add</button>
+                </form>
+                <p id="category-status" class="compact-status" aria-live="polite"></p>
+                <div id="category-list" class="compact-list"></div>
+              </div>
+            </details>
+
+            <details class="compact-management" id="priority-management">
+              <summary>Priorities</summary>
+              <div class="compact-management-body">
+                <form id="priority-form" class="compact-form compact-form-priority">
+                  <input name="name" placeholder="New priority" maxlength="80" required />
+                  <input name="level" type="number" min="1" value="1" required />
+                  <button type="submit">Add</button>
+                </form>
+                <p id="priority-status" class="compact-status" aria-live="polite"></p>
+                <div id="priority-list" class="compact-list"></div>
+              </div>
+            </details>
+          </div>
+        </section>
+
         <section class="panel">
           <h2>Statistics</h2>
           <div id="statistics"></div>
@@ -134,6 +177,12 @@ export class App {
     this.categoryFilter = this.appElement.querySelector('#category-filter') as HTMLSelectElement;
     this.sortField = this.appElement.querySelector('#sort-field') as HTMLSelectElement;
     this.sortDirection = this.appElement.querySelector('#sort-direction') as HTMLSelectElement;
+    this.categoryForm = this.appElement.querySelector('#category-form') as HTMLFormElement;
+    this.priorityForm = this.appElement.querySelector('#priority-form') as HTMLFormElement;
+    this.categoryList = this.appElement.querySelector('#category-list') as HTMLElement;
+    this.priorityList = this.appElement.querySelector('#priority-list') as HTMLElement;
+    this.categoryStatus = this.appElement.querySelector('#category-status') as HTMLElement;
+    this.priorityStatus = this.appElement.querySelector('#priority-status') as HTMLElement;
   }
 
   private registerEvents(): void {
@@ -206,6 +255,41 @@ export class App {
 
     this.sortDirection.addEventListener('change', () => {
       void onQueryChange();
+    });
+
+    this.categoryForm.addEventListener('submit', async (event) => {
+      event.preventDefault();
+      const formData = new FormData(this.categoryForm);
+      const name = String(formData.get('name') ?? '');
+
+      try {
+        await this.categoryService.create(name);
+        this.categoryForm.reset();
+        this.categoryEditId = null;
+        await this.refreshCategories();
+        await this.renderFilterOptions();
+        this.setStatus(this.categoryStatus, 'Category created.', 'success');
+      } catch (error) {
+        this.setStatus(this.categoryStatus, this.toErrorMessage(error), 'error');
+      }
+    });
+
+    this.priorityForm.addEventListener('submit', async (event) => {
+      event.preventDefault();
+      const formData = new FormData(this.priorityForm);
+      const name = String(formData.get('name') ?? '');
+      const level = Number(formData.get('level') ?? 1);
+
+      try {
+        await this.priorityService.create(name, level);
+        this.priorityForm.reset();
+        this.priorityEditId = null;
+        await this.refreshPriorities();
+        await this.renderFilterOptions();
+        this.setStatus(this.priorityStatus, 'Priority created.', 'success');
+      } catch (error) {
+        this.setStatus(this.priorityStatus, this.toErrorMessage(error), 'error');
+      }
     });
   }
 
@@ -319,6 +403,204 @@ export class App {
     }
   }
 
+  private async refreshCategories(): Promise<void> {
+    const categories = await this.categoryService.list();
+    categories.sort((left, right) => left.name.localeCompare(right.name));
+
+    this.categoryList.innerHTML = '';
+    if (categories.length === 0) {
+      this.categoryList.innerHTML = '<p class="empty">No categories.</p>';
+      return;
+    }
+
+    for (const category of categories) {
+      this.categoryList.appendChild(this.renderCategoryRow(category));
+    }
+  }
+
+  private async refreshPriorities(): Promise<void> {
+    const priorities = await this.priorityService.list();
+    priorities.sort((left, right) => (left.level === right.level ? left.name.localeCompare(right.name) : left.level - right.level));
+
+    this.priorityList.innerHTML = '';
+    if (priorities.length === 0) {
+      this.priorityList.innerHTML = '<p class="empty">No priorities.</p>';
+      return;
+    }
+
+    for (const priority of priorities) {
+      this.priorityList.appendChild(this.renderPriorityRow(priority));
+    }
+  }
+
+  private renderCategoryRow(category: Category): HTMLElement {
+    const { row, content, actions } = this.createCompactRow();
+    const isEditing = this.categoryEditId === category.id;
+
+    if (isEditing) {
+      const nameInput = document.createElement('input');
+      nameInput.value = category.name;
+      nameInput.maxLength = 80;
+      nameInput.className = 'compact-inline-input';
+      content.appendChild(nameInput);
+
+      actions.appendChild(
+        this.createCompactActionButton('Save', async () => {
+          try {
+            await this.categoryService.update(category.id, nameInput.value);
+            this.categoryEditId = null;
+            await this.refreshCategories();
+            await this.renderFilterOptions();
+            this.setStatus(this.categoryStatus, 'Category updated.', 'success');
+          } catch (error) {
+            this.setStatus(this.categoryStatus, this.toErrorMessage(error), 'error');
+          }
+        }),
+      );
+
+      actions.appendChild(
+        this.createCompactActionButton('Cancel', () => {
+          this.categoryEditId = null;
+          void this.refreshCategories();
+        }, 'muted'),
+      );
+    } else {
+      content.textContent = category.name;
+
+      actions.appendChild(
+        this.createCompactActionButton('Edit', () => {
+          this.categoryEditId = category.id;
+          void this.refreshCategories();
+        }, 'muted'),
+      );
+
+      actions.appendChild(
+        this.createCompactActionButton('Delete', async () => {
+          try {
+            await this.categoryService.delete(category.id);
+            if (this.categoryEditId === category.id) {
+              this.categoryEditId = null;
+            }
+            await this.refreshCategories();
+            await this.renderFilterOptions();
+            this.setStatus(this.categoryStatus, 'Category deleted.', 'success');
+          } catch (error) {
+            this.setStatus(this.categoryStatus, this.toErrorMessage(error), 'error');
+          }
+        }, 'danger'),
+      );
+    }
+
+    return row;
+  }
+
+  private renderPriorityRow(priority: Priority): HTMLElement {
+    const { row, content, actions } = this.createCompactRow();
+    const isEditing = this.priorityEditId === priority.id;
+
+    if (isEditing) {
+      const nameInput = document.createElement('input');
+      nameInput.value = priority.name;
+      nameInput.maxLength = 80;
+      nameInput.className = 'compact-inline-input';
+
+      const levelInput = document.createElement('input');
+      levelInput.type = 'number';
+      levelInput.min = '1';
+      levelInput.value = String(priority.level);
+      levelInput.className = 'compact-inline-input compact-inline-level';
+
+      content.append(nameInput, levelInput);
+
+      actions.appendChild(
+        this.createCompactActionButton('Save', async () => {
+          try {
+            await this.priorityService.update(priority.id, nameInput.value, Number(levelInput.value));
+            this.priorityEditId = null;
+            await this.refreshPriorities();
+            await this.renderFilterOptions();
+            this.setStatus(this.priorityStatus, 'Priority updated.', 'success');
+          } catch (error) {
+            this.setStatus(this.priorityStatus, this.toErrorMessage(error), 'error');
+          }
+        }),
+      );
+
+      actions.appendChild(
+        this.createCompactActionButton('Cancel', () => {
+          this.priorityEditId = null;
+          void this.refreshPriorities();
+        }, 'muted'),
+      );
+    } else {
+      content.textContent = `${priority.name} (L${priority.level})`;
+
+      actions.appendChild(
+        this.createCompactActionButton('Edit', () => {
+          this.priorityEditId = priority.id;
+          void this.refreshPriorities();
+        }, 'muted'),
+      );
+
+      actions.appendChild(
+        this.createCompactActionButton('Delete', async () => {
+          try {
+            await this.priorityService.delete(priority.id);
+            if (this.priorityEditId === priority.id) {
+              this.priorityEditId = null;
+            }
+            await this.refreshPriorities();
+            await this.renderFilterOptions();
+            this.setStatus(this.priorityStatus, 'Priority deleted.', 'success');
+          } catch (error) {
+            this.setStatus(this.priorityStatus, this.toErrorMessage(error), 'error');
+          }
+        }, 'danger'),
+      );
+    }
+
+    return row;
+  }
+
+  private createCompactRow(): { row: HTMLElement; content: HTMLElement; actions: HTMLElement } {
+    const row = document.createElement('div');
+    row.className = 'compact-row';
+
+    const content = document.createElement('div');
+    content.className = 'compact-row-content';
+
+    const actions = document.createElement('div');
+    actions.className = 'compact-row-actions';
+
+    row.append(content, actions);
+    return { row, content, actions };
+  }
+
+  private createCompactActionButton(
+    label: string,
+    handler: () => void | Promise<void>,
+    variant: 'default' | 'muted' | 'danger' = 'default',
+  ): HTMLButtonElement {
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.className = `compact-action compact-action-${variant}`;
+    button.textContent = label;
+    button.addEventListener('click', () => {
+      void handler();
+    });
+    return button;
+  }
+
+  private setStatus(target: HTMLElement, message: string, kind: 'success' | 'error'): void {
+    target.textContent = message;
+    target.classList.remove('compact-status-success', 'compact-status-error');
+    target.classList.add(kind === 'success' ? 'compact-status-success' : 'compact-status-error');
+  }
+
+  private toErrorMessage(error: unknown): string {
+    return error instanceof Error ? error.message : 'Unknown error.';
+  }
+
   private async ensureSeedData(): Promise<void> {
     const priorities = await this.priorityService.list();
     if (priorities.length === 0) {
@@ -335,7 +617,7 @@ export class App {
   }
 
   private showError(error: unknown): void {
-    const message = error instanceof Error ? error.message : 'Unknown error.';
+    const message = this.toErrorMessage(error);
     window.alert(message);
   }
 }

@@ -14,3 +14,8 @@
 - `/opsx-apply.md implement-project`
 
 - `Start code review`
+
+### Task 5
+
+- `/opsx-apply.md add-category-priority-crud-ui`
+- `Render both panels collapsed by default with a toggle to expand`
