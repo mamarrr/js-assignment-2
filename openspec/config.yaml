@@ -13,7 +13,7 @@ context: |
 
   Requirements:
   - CRUD operations for tasks (for storage use IndexedDB)
-  - Task properties: id, title, description, status, priority, dueDate, tags[]
+  - Task properties: id, title, description, status, priority, category, dueDate, tags[]
   - Commands: add, list, update, delete, filter, search
   - Async operations with proper error handling
   - Input validation
@@ -22,6 +22,9 @@ context: |
   - statistics
   - search
   - sorting
+  - Generic utility functions (at least 3)
+  - CSS for nice looking and professional looking website (all css has to be in separate file)
+  - use classes for domain and other groups of properties it makes sense in.
 
   Deliverables:
   - Evidence of AI-assisted development (specs, prompts used) all user written prompts sent to agent must be saved to prompts.md
@@ -41,22 +44,3 @@ context: |
   - `title` required, length 1..N.
   - `dueDate` must be `null` or a valid `YYYY-MM-DD`.
   - `tags` must be an array of strings; each tag length 1..M.
-
-# Project context (optional)
-# This is shown to AI when creating artifacts.
-# Add your tech stack, conventions, style guides, domain knowledge, etc.
-# Example:
-#   context: |
-#     Tech stack: TypeScript, React, Node.js
-#     We use conventional commits
-#     Domain: e-commerce platform
-
-# Per-artifact rules (optional)
-# Add custom rules for specific artifacts.
-# Example:
-#   rules:
-#     proposal:
-#       - Keep proposals under 500 words
-#       - Always include a "Non-goals" section
-#     tasks:
-#       - Break tasks into chunks of max 2 hours
