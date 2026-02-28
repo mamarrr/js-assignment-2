@@ -6,7 +6,7 @@ Define browser UI behavior, externalized styling requirements, and delivery docu
 ## Requirements
 
 ### Requirement: Browser UI for task commands
-The system SHALL provide a browser UI that enables add, list, update, delete, filter, and search command flows for tasks.
+The system SHALL provide a browser UI that enables add, list, update, delete, filter, and search command flows for tasks, and SHALL include compact category and priority CRUD controls integrated into the same UI.
 
 #### Scenario: Add task from UI
 - **WHEN** a user submits a valid add form in the UI
@@ -16,12 +16,20 @@ The system SHALL provide a browser UI that enables add, list, update, delete, fi
 - **WHEN** a user edits or deletes an existing task through UI controls
 - **THEN** the persisted task data changes accordingly and the visible list reflects the operation result
 
+#### Scenario: Access category and priority CRUD controls from main UI
+- **WHEN** a user opens the task manager interface
+- **THEN** category and priority CRUD controls are available without leaving the main page context
+
 ### Requirement: Professional styling in separate CSS files
-The system MUST define visual styling in separate CSS file(s) and SHALL present a consistent professional interface.
+The system MUST define visual styling in separate CSS file(s), SHALL present a consistent professional interface, and MUST keep category/priority management controls compact and space-efficient.
 
 #### Scenario: CSS separation
 - **WHEN** the application is loaded
 - **THEN** styles are provided via external CSS file references rather than inline style definitions in TypeScript or HTML logic blocks
+
+#### Scenario: Compact management styling
+- **WHEN** category and priority management controls are rendered
+- **THEN** styling uses compact spacing and sizing so those controls occupy minimal page area while remaining usable
 
 ### Requirement: Delivery documentation and prompt evidence
 The system MUST include user guidance and AI-assistance evidence artifacts.

@@ -32,3 +32,7 @@ review changes
 ## Task 5
 
 /opsx-apply.md 
+
+## Task 6
+
+/opsx-archive.md
