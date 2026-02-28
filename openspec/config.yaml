@@ -29,7 +29,7 @@ context: |
   - TypeScript source with tsconfig.json
 
   CONSTRAINTS:
-  - Only typescript files, no pure js files
+  - Only typescript files, no pure js files (css and html still allowed)
   - Strict mode in all typescript files
 
   Tech stack:
@@ -39,8 +39,6 @@ context: |
 
   Validation rules:
   - `title` required, length 1..N.
-  - `status` must be one of allowed values.
-  - `priority` must be one of allowed values.
   - `dueDate` must be `null` or a valid `YYYY-MM-DD`.
   - `tags` must be an array of strings; each tag length 1..M.
 
