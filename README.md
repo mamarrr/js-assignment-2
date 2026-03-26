@@ -59,3 +59,7 @@ npm run preview
 - `src/ui` — browser UI orchestration
 - `src/utils` — reusable generic and date utilities
 - `src/styles` — stylesheet assets
+
+## Vps link
+
+mamarr-js-assignment-2.proxy.itcollege.ee

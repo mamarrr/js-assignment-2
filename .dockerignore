@@ -1,0 +1,20 @@
+# Git
+.git
+.gitignore
+
+# IDE
+.vscode/
+.idea/
+
+.gitlab-ci.yml
+
+# Documentation
+README.md
+prompts.md
+
+# OpenSpec (if you want to exclude)
+.kilocode/
+openspec/
+
+# OS files
+*.md
